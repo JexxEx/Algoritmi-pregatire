@@ -1,0 +1,52 @@
+#include <bits/stdc++.h>
+using namespace std;
+struct spfa {
+    //worst case O(n * m), on average runs much faster, some claim O(m).
+    const static long long INF = 1e16;
+    struct edge {
+        int to, cost;
+        edge(): to(0),  cost(0) {}
+        edge(int to, int cost) : to(to), cost(cost) {}
+    };
+    int n, m;
+    vector<vector<edge>> graph;
+    vector<long long> d;
+    //returns a boolean value which shows the existence of a negative cycle.
+    bool run_spfa(int source) {
+        fill(d.begin(), d.end(), INF);
+        queue<int> q;
+        vector<int> in_queue(n, false), vis(n, 0);
+        d[source] = 0;
+        auto push_queue = [&](int node) {
+            //helper to push a node into the queue
+            if (!in_queue[node]) {
+                in_queue[node] = true;
+                q.push(node);
+                vis[node]++;
+                if (vis[node] >= n) return true; //if a node has been relaxed more than n - 1 times that means we have a negative cycle in the graph
+            }
+            return false;
+        };
+        push_queue(source);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            in_queue[u] = false;
+            for (edge e : graph[u]) {
+                if (d[e.to] > d[u] + e.cost) {
+                    d[e.to] = d[u] + e.cost;
+                    if (push_queue(e.to)) return true;
+                }
+            }
+        }
+        return false;
+    }
+    spfa() {}
+    spfa(int n) :n(n), m(m) {
+        graph.resize(n);
+        d.resize(n);
+    }
+    void add_edge(int u, int v, int cost) {
+        graph[u].push_back(edge(v, cost));
+    }
+};
